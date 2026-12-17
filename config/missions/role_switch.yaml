@@ -1,0 +1,29 @@
+# role_switch — named mission format
+
+# Speeds [m/s]. CLI --leader-speed / --follower-speed-limit override their mission defaults.
+speeds:
+  flight: 0.3
+  reshape: 0.4
+  path_straight: 0.3
+  path_turn: 0.3
+  follower_limit: 1.4
+
+# Roles at takeoff; unassigned drones follow the sole leader.
+initial_roles:
+  leaders: [drone0, drone1]
+  followers:
+    drone2: drone0
+    drone3: drone1
+
+# Relative XY [m], in flight order (top to bottom).
+waypoints:
+  east: [1, 0]
+  change_roles: [1, 1]
+  west: [0, 1]
+  finish: [0, 0]
+
+# Change roles after reaching the named waypoint.
+change_roles_after_wp:
+  change_roles:
+    leaders: [drone0]
+    followers: {}

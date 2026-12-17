@@ -1,0 +1,9 @@
+# Common controller defaults. Mission speeds override the two speed defaults below; CLI wins.
+leader_speed: 0.3
+follower_speed_limit: 1.4
+kp: 1.2
+kd: 0.35
+max_accel: 2.5
+yaw_kp: 1.8
+max_yaw_rate: 0.75
+max_yaw_accel: 1.8

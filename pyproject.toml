@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "swarm-control"
+version = "0.12.3"
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=5.4"]
+
+[project.scripts]
+swarm-control = "swarm_control.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

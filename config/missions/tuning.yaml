@@ -1,0 +1,91 @@
+# Short tuning run. Walls are virtual only in the tuning profile.
+
+# Speeds [m/s]. CLI --leader-speed / --follower-speed-limit override their mission defaults.
+speeds:
+  flight: 0.3
+  reshape: 0.4
+  path_straight: 0.3
+  path_turn: 0.2
+  follower_limit: 1.4
+
+# Roles at takeoff; unassigned drones follow the sole leader.
+initial_roles:
+  leaders: [drone0, drone1]
+  followers:
+    drone2: drone0
+    drone3: drone1
+
+# Reusable geometry [m]: offsets relative to the single active leader.
+# The event chooses the coordinate frame / flight mode.
+formations:
+  column:
+    offsets:
+      drone1: [-1.2, 0, 0]
+      drone2: [-2.4, 0, 0]
+      drone3: [-3.6, 0, 0]
+  square:
+    offsets:
+      drone1: [1.2, 0, 0]
+      drone2: [0, 1.2, 0]
+      drone3: [1.2, 1.2, 0]
+
+# Safety clearances between centers [m]; wall_reference is center-to-wall.
+clearance:
+  live: 0.8
+  spawn: 1.1
+  reference: 1.0
+  wall_reference: 0.7
+
+# Relative XY [m], in flight order (top to bottom).
+waypoints:
+  approach: [3, 0]
+  entry_ready: [3, 3]
+  corner_1: [-3, 3]
+  corner_2: [-3, -1]
+  exit_clear: [-10, -1]
+  finish: [-12, -1]
+
+path:
+  corner_radius: 0.8
+  sections:
+    corridor: [entry_ready, corner_1, corner_2, exit_clear]
+
+# Change roles after reaching the named waypoint.
+change_roles_after_wp:
+  entry_ready:
+    leaders: [drone0]
+    followers: {}
+  exit_clear:
+    leaders: [drone0, drone1]
+    followers:
+      drone2: drone0
+      drone3: drone1
+
+# Change geometry after waypoint; PATH exit restores WORLD before role promotion.
+change_formation_after_wp:
+  entry_ready:
+    formation: column
+    mode: path
+    path: corridor
+    order: [drone1, drone3, drone2]
+    via:
+      drone3: [[-3.6, -1.2, 0]]
+      drone2: [[-2.4, -1.2, 0]]
+  exit_clear:
+    formation: square
+    mode: world
+    order: [drone1, drone3, drone2]
+    via:
+      drone3: [[3.6, 1.2, 0]]
+      drone2: [[2.4, 1.2, 0]]
+
+# Virtual walls [xmin, ymin, xmax, ymax]. Never spawned by the tuning profile.
+# Same 1.60 m clear width and 0.15 m thickness as the physical maze.
+environment:
+  walls:
+    entry_upper: [-4.55, 3.2, -0.5, 3.35]
+    turn1_outer: [-4.55, -0.8, -4.4, 3.2]
+    exit_upper: [-5.8, -0.8, -4.4, -0.65]
+    entry_lower: [-2.8, 1.45, -0.5, 1.6]
+    turn1_inner_turn2_outer: [-2.8, -2.55, -2.65, 1.45]
+    exit_lower: [-5.8, -2.55, -2.8, -2.4]

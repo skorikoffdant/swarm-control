@@ -1,0 +1,54 @@
+# compact_parallel — named mission format
+
+# Speeds [m/s]. CLI --leader-speed / --follower-speed-limit override their mission defaults.
+speeds:
+  flight: 0.3
+  reshape: 0.4
+  path_straight: 0.3
+  path_turn: 0.3
+  follower_limit: 1.4
+
+# Roles at takeoff; unassigned drones follow the sole leader.
+initial_roles:
+  leaders: [drone0, drone1]
+  followers:
+    drone2: drone0
+    drone3: drone1
+
+# Reusable geometry [m]: offsets relative to the single active leader.
+# The event chooses the coordinate frame / flight mode.
+formations:
+  column:
+    offsets:
+      drone1: [1.2, 0, 0]
+      drone2: [2.4, 0, 0]
+      drone3: [3.6, 0, 0]
+
+# Safety clearances between centers [m]; wall_reference is center-to-wall.
+clearance:
+  live: 0.8
+  spawn: 1.1
+  reference: 1.0
+
+# Relative XY [m], in flight order (top to bottom).
+waypoints:
+  east: [5, 0]
+  reshape: [5, 5]
+  west: [0, 5]
+  finish: [-5, 5]
+
+# Change roles after reaching the named waypoint.
+change_roles_after_wp:
+  reshape:
+    leaders: [drone0]
+    followers: {}
+
+# Change geometry after waypoint; PATH exit restores WORLD before role promotion.
+change_formation_after_wp:
+  reshape:
+    formation: column
+    mode: world
+    order: [drone1, drone3, drone2]
+    via:
+      drone3: [[3.6, 1.2, 0]]
+      drone2: [[2.4, 1.2, 0]]

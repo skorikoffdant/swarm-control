@@ -1,0 +1,47 @@
+# square_to_line — named mission format
+
+# Speeds [m/s]. CLI --leader-speed / --follower-speed-limit override their mission defaults.
+speeds:
+  flight: 0.3
+  reshape: 0.25
+  path_straight: 0.3
+  path_turn: 0.3
+  follower_limit: 1.4
+
+# Roles at takeoff; unassigned drones follow the sole leader.
+initial_roles:
+  leaders: [drone0, drone1]
+  followers:
+    drone2: drone0
+    drone3: drone1
+
+# Reusable geometry [m]: offsets relative to the single active leader.
+# The event chooses the coordinate frame / flight mode.
+formations:
+  column:
+    offsets:
+      drone1: [2.0, 0.0, 0.0]
+      drone2: [4.0, 0.0, 0.0]
+      drone3: [6.0, 0.0, 0.0]
+
+# Relative XY [m], in flight order (top to bottom).
+waypoints:
+  east: [1, 0]
+  reshape: [1, 1]
+  west: [0, 1]
+  finish: [-1, 1]
+
+# Change roles after reaching the named waypoint.
+change_roles_after_wp:
+  reshape:
+    leaders: [drone0]
+    followers: {}
+
+# Change geometry after waypoint; PATH exit restores WORLD before role promotion.
+change_formation_after_wp:
+  reshape:
+    formation: column
+    mode: world
+    order: [drone1, drone3, drone2]
+    via:
+      drone2: [[4.0, 3.0, 0.0]]

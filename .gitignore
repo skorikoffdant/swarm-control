@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Build
+build/
+dist/
+
+# Logs
+/logs/
+
+# Documentation and tests
+/docs/
+/tests/
+/scripts/test.sh
+/scripts/test_ros.sh
+
+# IDE
+.idea/
+.vscode/
+
+# Environment
+.env

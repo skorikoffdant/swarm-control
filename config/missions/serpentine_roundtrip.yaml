@@ -1,0 +1,99 @@
+# serpentine_roundtrip — named mission format
+
+# Speeds [m/s]. CLI --leader-speed / --follower-speed-limit override their mission defaults.
+speeds:
+  flight: 0.4
+  reshape: 0.45
+  path_straight: 0.5
+  path_turn: 0.3
+  follower_limit: 1.4
+
+# Roles at takeoff; unassigned drones follow the sole leader.
+initial_roles:
+  leaders: [drone0, drone1]
+  followers:
+    drone2: drone0
+    drone3: drone1
+
+# Reusable geometry [m]: offsets relative to the single active leader.
+# The event chooses the coordinate frame / flight mode.
+formations:
+  column:
+    offsets:
+      drone1: [-1.2, 0, 0]
+      drone2: [-2.4, 0, 0]
+      drone3: [-3.6, 0, 0]
+  square:
+    offsets:
+      drone1: [1.2, 0, 0]
+      drone2: [0, 1.2, 0]
+      drone3: [1.2, 1.2, 0]
+
+# Safety clearances between centers [m]; wall_reference is center-to-wall.
+clearance:
+  live: 0.8
+  spawn: 1.1
+  reference: 1.0
+  wall_reference: 0.7
+
+# Relative XY [m], in flight order (top to bottom).
+waypoints:
+  approach: [5, 0]
+  entry_ready: [5, 5]
+  corner_1: [-5, 5]
+  corner_2: [-5, -4]
+  corner_3: [3, -4]
+  corner_4: [3, -11]
+  exit_clear: [-8, -11]
+  open_west: [-10, -11]
+  finish: [-10, -13]
+
+# Rounded PATH sections: entry + every waypoint through the exit, in route order.
+path:
+  corner_radius: 0.8
+  sections:
+    corridor: [entry_ready, corner_1, corner_2, corner_3, corner_4, exit_clear]
+
+# Change roles after reaching the named waypoint.
+change_roles_after_wp:
+  entry_ready:
+    leaders: [drone0]
+    followers: {}
+  exit_clear:
+    leaders: [drone0, drone1]
+    followers:
+      drone2: drone0
+      drone3: drone1
+
+# Change geometry after waypoint; PATH exit restores WORLD before role promotion.
+change_formation_after_wp:
+  entry_ready:
+    formation: column
+    mode: path
+    path: corridor
+    order: [drone1, drone3, drone2]
+    via:
+      drone3: [[-3.6, -1.2, 0]]
+      drone2: [[-2.4, -1.2, 0]]
+  exit_clear:
+    formation: square
+    mode: world
+    order: [drone1, drone3, drone2]
+    via:
+      drone3: [[3.6, 1.2, 0]]
+      drone2: [[2.4, 1.2, 0]]
+
+# World XY wall rectangles [xmin, ymin, xmax, ymax], height 3 m.
+# Uniform 0.15 m wall thickness and 1.60 m clear width; no corner reliefs.
+environment:
+  walls:
+    north_lower: [-4.8, 3.45, 1.5, 3.6]
+    west_right: [-4.8, -3.8, -4.65, 3.45]
+    middle_upper: [-4.65, -3.8, 3.35, -3.65]
+    east_right: [3.2, -12.55, 3.35, -3.8]
+    south_lower: [-3.6, -12.55, 3.2, -12.4]
+    north_upper: [-6.55, 5.2, 1.5, 5.35]
+    west_left: [-6.55, -5.55, -6.4, 5.2]
+    middle_lower: [-6.4, -5.55, 1.6, -5.4]
+    east_left: [1.45, -10.8, 1.6, -5.55]
+    south_upper: [-3.6, -10.8, 1.45, -10.65]

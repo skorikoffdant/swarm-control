@@ -1,0 +1,71 @@
+# compact_path — named mission format
+
+# Speeds [m/s]. CLI --leader-speed / --follower-speed-limit override their mission defaults.
+speeds:
+  flight: 0.3
+  reshape: 0.4
+  path_straight: 0.3
+  path_turn: 0.2
+  follower_limit: 1.4
+
+# Roles at takeoff; unassigned drones follow the sole leader.
+initial_roles:
+  leaders: [drone0, drone1]
+  followers:
+    drone2: drone0
+    drone3: drone1
+
+# Reusable geometry [m]: offsets relative to the single active leader.
+# The event chooses the coordinate frame / flight mode.
+formations:
+  column:
+    offsets:
+      drone1: [-1.2, 0, 0]
+      drone2: [-2.4, 0, 0]
+      drone3: [-3.6, 0, 0]
+
+# Safety clearances between centers [m]; wall_reference is center-to-wall.
+clearance:
+  live: 0.8
+  spawn: 1.1
+  reference: 1.0
+
+# Relative XY [m], in flight order (top to bottom).
+waypoints:
+  approach: [5, 0]
+  entry_ready: [5, 5]
+  corner_1: [-5, 5]
+  finish: [-5, -4]
+
+# Rounded PATH sections: entry + every waypoint through the exit, in route order.
+path:
+  corner_radius: 1.2
+  sections:
+    corridor: [entry_ready, corner_1, finish]
+
+# Change roles after reaching the named waypoint.
+change_roles_after_wp:
+  entry_ready:
+    leaders: [drone0]
+    followers: {}
+
+# Change geometry after waypoint; PATH exit restores WORLD before role promotion.
+change_formation_after_wp:
+  entry_ready:
+    formation: column
+    mode: path
+    path: corridor
+    order: [drone1, drone3, drone2]
+    via:
+      drone3: [[-3.6, -1.2, 0]]
+      drone2: [[-2.4, -1.2, 0]]
+
+# World XY wall rectangles [xmin, ymin, xmax, ymax], height 3 m.
+environment:
+  walls:
+    north_outer: [-7.0, 5.7, 1.5, 5.85]
+    north_inner: [-4.3, 2.95, 1.5, 3.1]
+    west_outer: [-7.05, -5.6, -6.9, 5.7]
+    west_inner: [-4.3, -5.6, -4.15, 3.1]
+    entry_lower_jamb: [1.35, 3.1, 1.5, 3.5]
+    entry_upper_jamb: [1.35, 5.3, 1.5, 5.7]
